@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내일배움카드 발급 도우미 | 한 단계씩 따라 하면 끝</title>
+<meta name="description" content="국민내일배움카드, 어디서부터 해야 할지 모르겠다면. 고용24 신청부터 신한 앱카드 발급까지 한 단계씩 따라 하면 빠르면 다음 날 바로 결제할 수 있어요.">
+<meta property="og:title" content="내일배움카드 발급 도우미 — 한 단계씩 따라 하면 끝">
+<meta property="og:description" content="고용24 신청 → 승인 알림톡 → 신한 앱카드 발급. 헷갈리는 순서를 화면 그대로 안내해 드려요.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💳</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#fff; --ink:#111827; --sub:#4b5563; --muted:#9ca3af; --line:#e5e7eb;
+    --brand:#ff2d55; --brand-ink:#e11d48; --brand-weak:#fff1f4;
+    --blue:#2f5bea; --blue-weak:#eef2ff; --ok:#059669; --ok-bg:#ecfdf5; --warn-bg:#fffbeb; --warn:#b45309;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all}
+  a{color:inherit}
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px}
+
+  /* top progress */
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(246,247,251,.92);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+  .topbar .wrap{display:flex;align-items:center;gap:12px;height:54px}
+  .topbar b{font-size:15px;white-space:nowrap}
+  .bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .4s ease}
+  .topbar .pct{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;min-width:62px;text-align:right}
+
+  /* hero */
+  .hero{padding:40px 0 8px}
+  .eyebrow{display:inline-block;font-size:13px;font-weight:700;color:var(--brand-ink);background:var(--brand-weak);padding:5px 11px;border-radius:999px}
+  .hero h1{font-size:30px;line-height:1.3;margin:14px 0 10px;letter-spacing:-.025em}
+  .hero h1 em{font-style:normal;color:var(--brand-ink)}
+  .hero p{margin:0;color:var(--sub);font-size:16px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .stat .k{font-size:12.5px;color:var(--sub)}
+  .stat .v{font-size:20px;font-weight:800;letter-spacing:-.02em}
+  .stat .v small{font-size:13px;font-weight:700}
+
+  /* notice */
+  .notice{margin-top:22px;background:var(--warn-bg);border:1px solid #fde68a;border-radius:var(--radius);padding:18px 20px}
+  .notice h2{font-size:16px;margin:0 0 6px}
+  .notice p{margin:0;font-size:14.5px;color:#57534e}
+  .flow{display:flex;align-items:stretch;gap:8px;margin-top:14px}
+  .flow div{flex:1;background:#fff;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;font-size:13.5px}
+  .flow div b{display:block;font-size:14px}
+  .flow .arrow{flex:0 0 auto;display:grid;place-items:center;background:none;border:0;padding:0;color:var(--warn);font-weight:800}
+
+  /* setup */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:16px}
+  .card h2{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+  .card > p.desc{margin:0 0 14px;color:var(--sub);font-size:14.5px}
+  .q{margin-top:14px}
+  .q .label{font-weight:700;font-size:15px;margin-bottom:8px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{font:inherit;font-size:14.5px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink);text-align:center}
+  .seg button small{display:block;color:var(--sub);font-size:12.5px}
+  .seg button.on{border-color:var(--brand);background:var(--brand-weak);font-weight:700}
+
+  /* steps */
+  .steps{margin:26px 0 0;padding:0;list-style:none;counter-reset:s}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;transition:border-color .2s, box-shadow .2s}
+  .step.open{border-color:#fecdd3;box-shadow:0 6px 24px rgba(225,29,72,.07)}
+  .step.done{background:#fcfffd}
+  .step.hidden{display:none}
+  .step,.finish{scroll-margin-top:70px}
+  .step-head{display:flex;gap:14px;align-items:center;width:100%;padding:18px 20px;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit}
+  .num{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:#f3f4f6;color:var(--sub)}
+  .step.open .num{background:var(--brand);color:#fff}
+  .step.done .num{background:var(--ok);color:#fff}
+  .step-head .t{flex:1}
+  .step-head .t b{display:block;font-size:16.5px;letter-spacing:-.01em}
+  .step-head .t span{font-size:13px;color:var(--sub)}
+  .chev{color:var(--muted);transition:transform .2s}
+  .step.open .chev{transform:rotate(180deg)}
+  .step-body{display:none;padding:0 20px 20px 68px}
+  .step.open .step-body{display:block}
+  .step-body p{margin:0 0 12px;font-size:15px;color:#374151}
+  .step-body ol.how, .step-body ul.how{margin:0 0 14px;padding-left:20px;font-size:15px}
+  .step-body ol.how li, .step-body ul.how li{margin-bottom:6px}
+  .path{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13.5px;background:#f3f4f6;border-radius:8px;padding:6px 10px;margin:0 0 12px}
+  .path span+span::before{content:"›";margin-right:4px;color:var(--muted)}
+  .path span:last-child{font-weight:700;color:var(--brand-ink)}
+  .tip{background:var(--blue-weak);border-radius:12px;padding:12px 14px;font-size:14px;color:#1e3a8a;margin:0 0 12px}
+  .warn{background:var(--warn-bg);border-radius:12px;padding:12px 14px;font-size:14px;color:#78350f;margin:0 0 12px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:15px;font-weight:700;padding:12px 16px;border-radius:12px;border:0;cursor:pointer;text-decoration:none;line-height:1.2}
+  .btn-go{background:var(--ink);color:#fff}
+  .btn-go::after{content:"↗";font-weight:400}
+  .btn-line{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  .btn-line::after{content:"↗";font-weight:400;color:var(--muted)}
+  .btn-done{background:var(--brand);color:#fff;margin-left:auto}
+  .step.done .btn-done{background:var(--ok-bg);color:var(--ok)}
+  @media (max-width:560px){ .btn-done{margin-left:0;width:100%} .btns .btn{flex:1 1 auto} }
+
+  /* mock form */
+  .mock{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 14px;font-size:14px;background:#fff}
+  .mock-title{background:#f9fafb;padding:10px 14px;font-weight:700;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+  .mock-title small{font-weight:500;color:var(--muted)}
+  .row{display:grid;grid-template-columns:110px 1fr;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:0}
+  .row .h{background:#fafafa;padding:11px 12px;font-weight:600;color:#374151}
+  .row .h::after{content:" •";color:var(--brand)}
+  .row .c{padding:9px 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+  .r{display:inline-flex;align-items:center;gap:6px;color:#6b7280;padding:2px 6px;border-radius:8px}
+  .r::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid #cbd5e1;flex:0 0 auto}
+  .r.pick{color:var(--ink);font-weight:700;background:#fff1f4;outline:2px solid var(--brand);outline-offset:1px}
+  .r.pick::before{border-color:var(--blue);box-shadow:inset 0 0 0 3px #fff;background:var(--blue)}
+  .mock-note{padding:10px 14px;border-top:1px dashed var(--line);font-size:13px;color:var(--sub);background:#fffdfd}
+  @media (max-width:480px){ .row{grid-template-columns:1fr} .row .h{padding:8px 12px 4px;background:#fff} }
+
+  /* phone mocks */
+  .phones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+  @media (max-width:560px){ .phones{grid-template-columns:1fr} }
+  .bubble{border-radius:14px;overflow:hidden;border:1px solid var(--line);font-size:13.5px;background:#fff}
+  .bubble .hd{background:#fee500;padding:8px 12px;font-weight:700;font-size:13px}
+  .bubble .hd.sms{background:#e5e7eb}
+  .bubble .bd{padding:12px;color:#374151;white-space:pre-line}
+  .bubble .bd b{color:var(--ink)}
+  .app{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;font-size:13.5px}
+  .app .ttl{font-weight:700;text-align:center;margin-bottom:10px}
+  .app .sel{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+  .app .sel small{display:block;color:var(--muted);font-size:11.5px}
+  .app .two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+  .app .two span{border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;color:#6b7280}
+  .app .two span.pick{border:2px solid var(--brand);color:var(--ink);font-weight:800;background:#fff1f4}
+  .app .cta{background:var(--blue);color:#fff;border-radius:10px;text-align:center;padding:9px;font-weight:700}
+  .app .foot{font-size:11.5px;color:var(--sub);text-align:center;margin-top:6px}
+  .cardlist{display:grid;gap:6px}
+  .cardlist div{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+  .cardlist div em{font-style:normal;font-size:12px;color:var(--sub);white-space:nowrap}
+  .cardlist div.rec{border-color:var(--brand);background:#fff1f4}
+
+  .checklist{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+  .checklist li{display:flex;gap:10px;align-items:flex-start;background:#f9fafb;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14.5px}
+  .checklist li .e{font-size:20px;line-height:1.2}
+  .checklist li small{display:block;color:var(--sub);font-size:13px}
+
+  /* finish */
+  .finish{display:none;margin-top:8px;background:linear-gradient(135deg,#fff1f4,#eef2ff);border:1px solid #fecdd3;border-radius:var(--radius);padding:24px;text-align:center}
+  .finish.show{display:block}
+  .finish h2{margin:0 0 6px;font-size:22px}
+  .finish p{margin:0 0 16px;color:var(--sub)}
+
+  /* faq */
+  .faq{margin-top:28px}
+  .faq h2{font-size:19px;margin:0 0 10px}
+  .faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;padding:0 18px}
+  .faq summary{cursor:pointer;font-weight:700;padding:15px 0;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";color:var(--muted);font-weight:400;font-size:20px;line-height:1}
+  .faq details[open] summary::after{content:"−"}
+  .faq details > div{padding:0 0 16px;color:#374151;font-size:14.5px}
+  footer{margin:30px 0 50px;font-size:12.5px;color:var(--muted);text-align:center}
+  footer a{color:var(--sub)}
+  .reset{font:inherit;font-size:13px;color:var(--sub);background:none;border:0;text-decoration:underline;cursor:pointer;margin-top:8px}
+  @media (max-width:480px){ .hero h1{font-size:25px} .stat{padding:12px 10px} .stat .v{font-size:16px} .step-body{padding:0 16px 18px} .step-head{padding:16px} .flow{flex-direction:column} .flow .arrow{transform:rotate(90deg)} }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <b>💳 발급 진행률</b>
+  <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+  <span class="pct" id="pct">0 / 0 단계</span>
+</div></div>
+
+<div class="wrap">
+  <section class="hero">
+    <span class="eyebrow">국민내일배움카드 발급 도우미</span>
+    <h1>순서만 알면 쉬워요.<br><em>한 단계씩</em> 따라 하면 끝나요.</h1>
+    <p>고용24 신청부터 신한 앱카드 발급까지, 실제 화면에서 무엇을 누르면 되는지 그대로 알려 드릴게요.</p>
+    <div class="stats">
+      <div class="stat"><div class="k">교육비 지원 한도</div><div class="v">최대 500<small>만원</small></div></div>
+      <div class="stat"><div class="k">신청서 작성</div><div class="v">약 10<small>분</small></div></div>
+      <div class="stat"><div class="k">앱카드로 결제까지</div><div class="v">빠르면 <small>다음 날</small></div></div>
+    </div>
+  </section>
+
+  <section class="notice" aria-labelledby="n1">
+    <h2 id="n1">⚠️ 가장 많이 하는 실수: 신한카드 신청부터 누르기</h2>
+    <p>'내일배움카드 신청'을 검색하면 신한카드 발급 링크가 먼저 보여요. 하지만 <b>고용24에서 승인받기 전에는 카드사에서 발급할 수 없어요.</b> 두 방법은 둘 중 하나를 고르는 게 아니라, 아래 순서대로 이어지는 과정이에요.</p>
+    <div class="flow">
+      <div><b>① 고용24</b>카드 발급 신청<br>→ 고용센터 승인</div>
+      <div class="arrow">→</div>
+      <div><b>② 신한카드</b>승인 알림을 받은 뒤<br>카드(앱카드) 발급</div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="setupT">
+    <h2 id="setupT">먼저 두 가지만 알려 주세요</h2>
+    <p class="desc">상황에 맞는 단계만 보여 드릴게요.</p>
+    <div class="q">
+      <div class="label">지금 회사에 다니거나 사업을 하고 있나요?</div>
+      <div class="seg" data-key="work">
+        <button type="button" data-v="yes">네, 일하고 있어요<small>재직자·자영업자·프리랜서</small></button>
+        <button type="button" data-v="no">아니요<small>구직 중·취업 준비·휴직 등</small></button>
+      </div>
+    </div>
+    <div class="q">
+      <div class="label">예전에 내일배움카드 실물 카드를 받은 적이 있나요?</div>
+      <div class="seg" data-key="prev">
+        <button type="button" data-v="no">처음이에요</button>
+        <button type="button" data-v="yes">받은 적 있어요<small>유효기간이 끝나 다시 신청</small></button>
+      </div>
+    </div>
+  </section>
+
+  <ol class="steps" id="steps">
+
+    <li class="step" data-id="check">
+      <button class="step-head" type="button"><span class="num">1</span><span class="t"><b>신청할 수 있는지 1분 확인</b><span>선택 · 1분</span></span><span class="chev">▾</span></button>
+      <div class="step-body">
+        <p>대부분은 신청할 수 있지만, 아래에 해당하면 발급이 안 돼요. 해당하는 게 없으면 다음 단계로 넘어가세요.</p>
+        <ul class="how">
+          <li>재직 중인 공무원·사립학교 교직원, 만 75세 이상</li>
+          <li>대기업에 다니면서 월 임금 300만원 이상이고 만 45세 미만</li>
+          <li>졸업까지 2년 이상 남은 대학(원)생, 고등학교 1~2학년</li>
+          <li>연 매출 4억원 이상 자영업자, 월 소득 500만원 이상 특수형태근로종사자 등</li>
+        </ul>
+        <div class="btns">
+          <a class="btn btn-line" href="https://kdc-self-check.vercel.app" target="_blank" rel="noopener">자세한 자가진단 해 보기</a>
+          <button class="btn btn-done" type="button">해당 없어요, 다음 단계로</button>
+        </div>
+      </div>
+    </li>
+
+    <li class="step" data-id="prepare">
+      <button class="step-head" type="button"><span class="num">2</span><span class="t"><b>준비물 챙기기</b><span>1분</span></span><span class="chev">▾</span></button>
+      <div class="step-body">
+        <ul class="checklist">
+          <li><span class="e">📱</span><span><b>본인 명의 휴대폰</b><small>고용24 간편인증과 카드 발급 본인인증에 써요.</small></span></li>
+          <li><span class="e">🪪</span><span><b>신분증</b><small>주민등록증 또는 운전면허증. 카드 발급할 때 필요해요.</small></span></li>
+          <li><span class="e">🏦</span><span><b>본인 명의 은행 계좌</b><small>카드에 연결할 계좌예요. 신한은행 계좌가 없어도 신한카드를 발급받을 수 있어요.</small></span></li>
+        </ul>
+        <div class="btns"><button class="btn btn-done" type="button">다 준비했어요</button></div>
+      </div>
+    </li>
+
+    <li class="step" data-id="login">
+      <button class="step-head" type="button"><span class="num">3</span><span class="t"><b>고용24 로그인하기</b><span>2분 · 처음이면 회원가입</span></span><span class="chev">▾</span></button>
+      <div class="step-body">
+        <p>고용24는 고용노동부 공식 사이트예요(옛 HRD-Net·워크넷이 여기로 합쳐졌어요).</p>
+        <ol class="how">
+          <li>아래 버튼으로 고용24 로그인 화면을 열어요.</li>
+          <li>처음이라면 <b>회원가입</b>을 누르고 <b>개인회원</b>으로 가입해요.</li>
+          <li>휴대폰 간편인증 등 편한 방법으로 로그인해요.</li>
+        </ol>
+        <div class="tip">💡 PC보다 휴대폰으로 해도 충분해요. 다음 단계까지 이 창은 열어 두세요.</div>
+        <div class="btns">
+          <a class="btn btn-go" href="https://www.work24.go.kr/cm/z/b/0210/openLginPage.do" target="_blank" rel="noopener">고용24 로그인 열기</a>
+          <button class="btn btn-done" type="button">로그인했어요</button>
+        </div>
+      </div>
+    </li>
+
+    <li class="step" data-id="job" data-when="work:no">
+      <button class="step-head" type="button"><span class="num">4</span><span class="t"><b>구직신청 먼저 하기</b><span>5분 · 일하고 있지 않은 분만</span></span><span class="chev">▾</span></button>
+      <div class="step-body">
+        <p>지금 일하고 있지 않다면 카드를 신청하기 전에 고용24에 <b>구직신청(구직 등록)</b>을 먼저 해야 해요.</p>
+        <ol class="how">
+          <li>아래 버튼으로 구직신청 화면을 열어요.</li>
+          <li>희망 직종, 학력, 경력 등 기본 정보를 입력하고 저장해요.</li>
+        </ol>
+        <div class="tip">💡 실업급여나 국민취업지원제도 때문에 이미 구직 등록을 했다면 다시 하지 않아도 돼요.</div>
+        <div class="btns">
+          <a class="btn btn-go" href="https://www.work24.go.kr/wk/a/b/2100/resumeMngMain.do" target="_blank" rel="noopener">구직신청 열기</a>
+          <button class="btn btn-done" type="button">구직신청 했어요</button>
+        </div>
+      </div>
+    </li>
+
+    <li class="step" data-id="apply">
+      <button class="step-head" type="button"><span class="num">5</span><span class="t"><b>고용24에서 카드 발급 신청하기</b><span>5~10분 · 가장 중요한 단계</span></span><span class="chev">▾</span></button>
+      <div class="step-body">
+        <div class="path"><span>고용24</span><span>직업 능력 개발</span><span>국민내일배움카드</span><span>발급 신청</span></div>
+        <p>신청서에서 <b>실물 카드정보</b>만 아래처럼 고르면 가장 빨리 받을 수 있어요. 빨간 테두리를 그대로 따라 하세요.</p>
+        <div class="mock" aria-label="실물 카드정보 입력 예시">
+          <div class="mock-title">실물 카드정보 <small>신청서 화면 예시</small></div>
+          <div class="row"><div class="h">카드발급구분</div><div class="c"><span class="r pick">신규발급</span><span class="r">기존카드재사용</span></div></div>
+          <div class="row"><div class="h">제휴카드</div><div class="c"><span class="r">NH농협카드</span><span class="r pick">신한카드</span></div></div>
+          <div class="row"><div class="h">카드유형</div><div class="c"><span class="r pick">체크카드</span><span class="r">신용카드</span></div></div>
+          <div class="row"><div class="h">카드발급(신청)방법</div><div class="c"><span class="r pick">우편(모바일신청)</span><span class="r">우편(전화신청)</span><span class="r">은행방문</span></div></div>
+          <div class="mock-note" id="prevNote">처음 받는 분은 <b>신규발급</b>을 고르세요.</div>
+        </div>
+        <div class="tip">💡 <b>왜 신한카드 + 우편(모바일신청)인가요?</b><br>승인 후 휴대폰으로 바로 카드를 신청하고, 실물 카드가 오기 전에도 <b>앱카드</b>로 결제할 수 있어서 가장 빨라요.</div>
+        <ol class="how">
+          <li>위 버튼 경로로 <b>발급 신청</b>을 열어요(로그인이 안 됐다면 로그인 화면이 먼저 나와요).</li>
+          <li>개인정보 수집·이용과 권리·의무사항에 동의해요.</li>
+          <li>나머지 항목은 화면 안내대로 입력하고 <b>신청</b>을 눌러요.</li>
+        </ol>
+        <div class="btns">
+          <a class="btn btn-go" href="https://www.work24.go.kr/hr/h/a/1100/selectIssueRequest.do" target="_blank" rel="noopener">발급 신청 화면 열기</a>
+          <button class="btn btn-done" type="button">신청을 제출했어요</button>
+        </div>
+      </div>
+    </li>
+
+    <li class="step" data-id="wait">
+      <button class="step-head" type="button"><span class="num">6</span><span class="t"><b>승인 알림톡 기다리기</b><span>보통 며칠 · 고용센터 심사</span></span><span class="chev">▾</span></button>
+      <div class="step-body">
+        <p>관할 고용센터가 신청서를 확인하고 승인하면 카카오 알림톡이 와요. 이 알림이 와야 다음 단계로 갈 수 있어요.</p>
+        <div class="phones">
+          <div class="bubble"><div class="hd">알림톡 도착</div><div class="bd"><b>[국민내일배움카드 발급 안내]</b>
+국민내일배움카드 대상자로 확정되었습니다.
+발급방법을 우편(모바일신청)으로 선택하였습니다.
+익일 카드사(SH)로부터 국민내일배움카드 발급신청문자가 발송됩니다.</div></div>
+          <div class="bubble"><div class="hd sms">다음 날 · 문자</div><div class="bd"><b>[신한카드] 국민내일배움카드 신청 방법 안내</b>
+국민내일배움카드는 3종으로 고객님께서 원하는 카드로 신청하시면 됩니다.
+■ 국민내일배움카드 신청 바로가기</div></div>
+        </div>
+        <div class="warn">⏳ 심사 기간은 고용센터 사정에 따라 달라요. 며칠이 지나도 소식이 없으면 고용24 <b>마이페이지</b>에서 진행 상태를 확인하거나 고용노동부 고객상담센터 <b>☎ 1350</b>에 문의하세요. 발급이 거부되면 이의신청을 할 수 있어요.</div>
+        <div class="btns"><button class="btn btn-done" type="button">승인 알림을 받았어요</button></div>
+      </div>
+    </li>
+
+    <li class="step" data-id="shinhan">
+      <button class="step-head" type="button"><span class="num">7</span><span class="t"><b>신한카드에서 앱카드 발급받기</b><span>5분 · 승인 다음 날부터</span></span><span class="chev">▾</span></button>
+      <div class="step-body">
+        <p>신한카드 문자의 링크를 누르거나, <b>신한 SOL페이</b> 앱에서 '내일배움카드'를 검색해 신청해요.</p>
+        <div class="phones">
+          <div class="app">
+            <div class="ttl">내일배움카드 3종 중 고르기</div>
+            <div class="cardlist">
+              <div class="rec"><span>국민내일배움 카카오페이 신한 <b>체크</b></span><em>추천</em></div>
+              <div><span>국민내일배움 FANtastic S <b>체크</b></span><em>체크</em></div>
+              <div><span>국민내일배움 신한카드 Simple</span><em>신용</em></div>
+            </div>
+            <div class="foot">대부분은 체크카드를 고르면 돼요.</div>
+          </div>
+          <div class="app">
+            <div class="ttl">카드신청 &lt; 신한카드</div>
+            <div class="sel"><small>결제은행</small>내 계좌가 있는 은행</div>
+            <div style="font-size:12px;color:var(--sub);margin-bottom:4px">앱카드(신한 SOL페이) 단독 여부</div>
+            <div class="two"><span>앱카드 + 실물카드</span><span class="pick">앱카드만</span></div>
+            <div class="cta">다음</div>
+            <div class="foot">본인 명의 휴대폰, 계좌, 신분증을 준비해 주세요.</div>
+          </div>
+        </div>
+        <ol class="how">
+          <li>알림톡 다음 날 오는 <b>신한카드 문자 링크</b>를 누르거나, 신한 SOL페이 앱에서 <b>'내일배움카드'를 검색</b>해요.</li>
+          <li>3종 중 원하는 카드를 골라 <b>온라인 신청</b>을 눌러요. 신용카드는 신용 심사와 연회비가 있으니, 고민되면 <b>체크카드</b>를 고르세요.</li>
+          <li><b>'앱카드만'</b>을 고르면 실물 카드를 기다리지 않고 바로 쓸 수 있어요. 실물 카드도 필요하면 '앱카드 + 실물카드'를 고르세요.</li>
+          <li>본인인증, 계좌 연결, 신분증 확인을 마치면 끝이에요.</li>
+        </ol>
+        <div class="warn">⚠️ 고용24 승인 전에 신한카드 링크로 신청하면 내일배움카드로 등록되지 않아요. 꼭 알림톡을 받은 뒤에 진행하세요.</div>
+        <div class="btns">
+          <a class="btn btn-go" id="solApp" href="https://apps.apple.com/kr/app/id572462317" target="_blank" rel="noopener">신한 SOL페이 앱 받기</a>
+          <a class="btn btn-line" href="https://card-search.naver.com/item?cardAdId=10518" target="_blank" rel="noopener">신한카드 내일배움카드 보기</a>
+          <button class="btn btn-done" type="button">카드를 발급받았어요</button>
+        </div>
+      </div>
+    </li>
+
+    <li class="step" data-id="use">
+      <button class="step-head" type="button"><span class="num">8</span><span class="t"><b>앱카드로 강의 결제하기</b><span>바로 · 마지막 단계</span></span><span class="chev">▾</span></button>
+      <div class="step-body">
+        <ol class="how">
+          <li>신한 SOL페이 앱 <b>페이</b> 탭에서 새 내일배움카드가 보이는지 확인해요.</li>
+          <li>교육기관에서 수강할 과정을 고르고, 결제할 때 <b>내일배움카드(앱카드) 번호</b>로 자기부담금을 결제해요.</li>
+          <li>고용24 <b>훈련 찾기·신청</b>에서 같은 과정에 수강신청하면 승인 후 수강이 시작돼요.</li>
+        </ol>
+        <div class="tip">💡 K-디지털 크레딧(KDC) 과정을 들을 예정이라면, 결제 전에 크레딧 잔액과 예상 자부담금을 확인해 보세요.</div>
+        <div class="btns">
+          <a class="btn btn-go" href="https://kdc-self-check.vercel.app" target="_blank" rel="noopener">결제 전 KDC 자가진단</a>
+          <a class="btn btn-line" href="https://www.work24.go.kr" target="_blank" rel="noopener">고용24 훈련 찾기</a>
+          <button class="btn btn-done" type="button">완료했어요</button>
+        </div>
+      </div>
+    </li>
+  </ol>
+
+  <section class="finish" id="finish" aria-live="polite">
+    <h2>🎉 내일배움카드 발급 완료!</h2>
+    <p>이제 최대 500만원까지 교육비를 지원받을 수 있어요.<br>카드 유효기간은 발급일부터 5년이에요.</p>
+    <a class="btn btn-go" href="https://kdc-self-check.vercel.app" target="_blank" rel="noopener">결제 전 KDC 자가진단 하러 가기</a>
+  </section>
+
+  <section class="faq" aria-labelledby="faqT">
+    <h2 id="faqT">자주 묻는 질문</h2>
+    <details><summary>네이버에서 본 신한카드 링크로 바로 신청하면 안 되나요?</summary><div>안 돼요. 신한카드 안내에도 "HRD-Net(현 고용24) 또는 고용센터를 통해 훈련생 신청 후 신한카드 발급신청"이라고 적혀 있어요. 고용24 신청과 승인이 먼저예요.</div></details>
+    <details><summary>신한은행 계좌가 없어도 되나요?</summary><div>네. 신한카드 내일배움카드는 신한은행 계좌가 없어도 발급받을 수 있어요. 카드 신청 화면에서 내 계좌가 있는 은행을 결제은행으로 고르면 돼요.</div></details>
+    <details><summary>NH농협카드를 골라도 되나요?</summary><div>네, 고용24에서 NH농협카드도 고를 수 있어요. 다만 이 안내는 휴대폰만으로 가장 빨리 받을 수 있는 신한카드 + 우편(모바일신청) 방법을 기준으로 해요. 농협 카드 문의는 ☎ 1644-4000, 신한카드 문의는 ☎ 1544-7000이에요.</div></details>
+    <details><summary>얼마나 걸려요?</summary><div>신청서 작성은 10분 정도예요. 고용센터 승인은 지역과 시기에 따라 다르고, 승인 알림톡을 받은 다음 날 신한카드 문자가 와요. '앱카드만'으로 발급받으면 실물 카드를 기다리지 않고 바로 결제할 수 있어요. 실물 카드까지 받으려면 신청부터 2~3주 정도 걸릴 수 있어요.</div></details>
+    <details><summary>재직자도 받을 수 있나요? 구직신청이 필요한가요?</summary><div>재직자도 대부분 받을 수 있고, 재직자·자영업자·특수형태근로종사자는 원칙적으로 구직신청이 필요 없어요. 단, K-디지털 트레이닝(KDT) 같은 일부 훈련은 재직 중이어도 구직신청이 필요해요.</div></details>
+    <details><summary>예전에 받은 카드가 만료됐어요.</summary><div>유효기간(5년)이 끝나면 남은 잔액은 사라지고, 고용24에서 다시 발급 신청하면 돼요. 예전 실물 카드를 계속 쓰고 싶다면 신청서에서 '기존카드재사용'을 고르세요.</div></details>
+    <details><summary>중간에 수업을 그만두면 불이익이 있나요?</summary><div>정당한 사유 없이 중도에 그만두면 횟수에 따라 지원 한도가 차감돼요(1회 20만원, 2회 50만원, 3회 100만원). 거짓이나 부정한 방법으로 지원받으면 최대 5배까지 반환해야 해요.</div></details>
+  </section>
+
+  <footer>
+    <p>공개된 공식 안내(고용24)와 교육기관 안내를 바탕으로 정리했어요. 화면 구성과 절차는 바뀔 수 있으니 정확한 내용은 <a href="https://www.work24.go.kr/hr/h/a/1100/selectIssuGudn.do" target="_blank" rel="noopener">고용24 발급 안내</a> 또는 고용노동부 고객상담센터 ☎ 1350에서 확인하세요.<br>고용24 전산 문의 ☎ 1577-7114 · 기준일 2026년 11월</p>
+    <button class="reset" type="button" id="reset">진행 상황 초기화</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "nbc-guide-v1";
+  var state = {work:null, prev:null, done:{}, open:undefined};
+  try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved) state = Object.assign(state, saved); } catch(e){}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+
+  // iOS/Android에 맞는 앱 링크
+  var ua = navigator.userAgent;
+  if (/Android/i.test(ua)) document.getElementById("solApp").href = "https://play.google.com/store/apps/details?id=com.shcard.smartpay";
+
+  function visibleSteps(){
+    return steps.filter(function(s){
+      var w = s.getAttribute("data-when"); if (!w) return true;
+      var p = w.split(":"); return state[p[0]] === p[1];
+    });
+  }
+
+  function render(){
+    // 설정 버튼
+    document.querySelectorAll(".seg").forEach(function(seg){
+      var k = seg.getAttribute("data-key");
+      seg.querySelectorAll("button").forEach(function(b){
+        var on = state[k] === b.getAttribute("data-v");
+        b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+      });
+    });
+    // 신규/재사용 안내 문구
+    var prev = state.prev || "no";
+    document.getElementById("prevNote").innerHTML = prev === "yes"
+      ? "예전 카드가 있어도 앱카드로 빨리 받으려면 <b>신규발급</b>을 고르세요. 예전 실물 카드를 그대로 다시 쓰고 싶을 때만 <b>기존카드재사용</b>을 고르면 돼요."
+      : "처음 받는 분은 <b>신규발급</b>을 고르세요.";
+
+    var vis = visibleSteps(), n = 0, doneCount = 0, firstOpen = null;
+    steps.forEach(function(s){
+      var shown = vis.indexOf(s) > -1;
+      s.classList.toggle("hidden", !shown);
+      if (!shown) return;
+      n++;
+      s.querySelector(".num").textContent = state.done[s.dataset.id] ? "✓" : n;
+      var d = !!state.done[s.dataset.id];
+      s.classList.toggle("done", d);
+      if (d) doneCount++;
+      else if (!firstOpen) firstOpen = s.dataset.id;
+      var btn = s.querySelector(".btn-done");
+      if (btn){ if (!btn.dataset.label) btn.dataset.label = btn.textContent; btn.textContent = d ? "✓ 완료됨 (다시 누르면 취소)" : btn.dataset.label; }
+    });
+    var openId = state.open === undefined ? firstOpen : state.open;
+    steps.forEach(function(s){
+      var o = s.dataset.id === openId && !s.classList.contains("hidden");
+      s.classList.toggle("open", o);
+      s.querySelector(".step-head").setAttribute("aria-expanded", o);
+    });
+    var pct = vis.length ? Math.round(doneCount / vis.length * 100) : 0;
+    document.getElementById("barFill").style.width = pct + "%";
+    document.getElementById("pct").textContent = doneCount + " / " + vis.length + " 단계";
+    document.getElementById("finish").classList.toggle("show", doneCount === vis.length);
+  }
+
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.addEventListener("click", function(){
+      state[b.parentNode.getAttribute("data-key")] = b.getAttribute("data-v");
+      save(); render();
+    });
+  });
+
+  steps.forEach(function(s){
+    s.querySelector(".step-head").addEventListener("click", function(){
+      state.open = s.classList.contains("open") ? null : s.dataset.id;
+      save(); render();
+    });
+    var btn = s.querySelector(".btn-done");
+    if (btn) btn.addEventListener("click", function(){
+      var id = s.dataset.id;
+      if (state.done[id]) { delete state.done[id]; state.open = id; save(); render(); return; }
+      state.done[id] = true;
+      // 다음 미완료 단계 열기
+      var vis = visibleSteps(), i = vis.indexOf(s), next = null;
+      for (var j = i + 1; j < vis.length; j++) if (!state.done[vis[j].dataset.id]) { next = vis[j]; break; }
+      state.open = next ? next.dataset.id : null;
+      save(); render();
+      var target = next || document.getElementById("finish");
+      setTimeout(function(){ target.scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
+    });
+  });
+
+  document.getElementById("reset").addEventListener("click", function(){
+    state = {work:null, prev:null, done:{}, open:undefined};
+    try { localStorage.removeItem(KEY); } catch(e){}
+    render(); window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  if (state.open === null && Object.keys(state.done).length === 0) state.open = undefined;
+  render();
+})();
+</script>
+</body>
+</html>
